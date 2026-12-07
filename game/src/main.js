@@ -23,6 +23,7 @@ if (shotMode) stageShot(state, shotMode);
 function startMatch() {
   const fresh = createMatch();
   Object.assign(state, fresh);
+  state.lateDrama = false;
   state.aim = { x: 980, y: goalCentreY };
   resetKickoff(state, 0);
   state.phase = 'play';
@@ -156,6 +157,14 @@ function update(dt) {
   if (state.phase !== 'play') return;
 
   state.clock -= dt;
+  // Late drama: a level score in the last ten seconds lifts the crowd,
+  // and a side chasing the game hears the rooftop urge it forward.
+  if (state.clock < 10 && state.score[0] === state.score[1] && !state.lateDrama) {
+    state.lateDrama = true;
+    state.crowdHeat = 1;
+    banner(state, 'LEVEL — NEXT GOAL WINS THE ROOF!', 1.8);
+    say(state, 'Ten seconds left and level — one last attack decides it!');
+  }
   updateHuman(dt);
   updateAI(state, dt);
   integrate(dt);
